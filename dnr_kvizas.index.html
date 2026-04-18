@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ką žinote apie DNR? — LABASklabas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --gold: #F5D87A;
+    --sage: #7BBF8E;
+    --coral: #F28B82;
+    --paper: #FDFAF4;
+    --sage-light: #d9f0df;
+    --coral-light: #fde8e8;
+    --navy08: rgba(27,42,74,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: var(--paper);
+    color: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 3rem;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+    max-width: 600px;
+  }
+
+  .brand {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: var(--navy);
+    display: inline-block;
+    padding: 0.35rem 1.2rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.8rem;
+    line-height: 1.3;
+    margin-bottom: 0.4rem;
+  }
+
+  .header .icon { font-size: 2.2rem; margin-bottom: 0.5rem; }
+  .header p { font-size: 0.95rem; color: #5a6a7a; }
+
+  .progress-wrap {
+    width: 100%;
+    max-width: 620px;
+    margin-bottom: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .progress-track {
+    flex: 1; height: 6px;
+    background: var(--navy08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: var(--sage);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    color: var(--navy);
+  }
+
+  .card-area {
+    width: 100%;
+    max-width: 620px;
+    min-height: 320px;
+  }
+
+  .question-card {
+    background: #fff;
+    border: 1.5px solid rgba(27,42,74,0.1);
+    border-radius: 14px;
+    padding: 1.8rem 2rem;
+    animation: fadeIn 0.35s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    background: var(--navy);
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 3px;
+    margin-bottom: 0.8rem;
+  }
+
+  .q-text {
+    font-size: 1.15rem;
+    font-weight: bold;
+    line-height: 1.45;
+    margin-bottom: 1.1rem;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 0.55rem; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1.5px solid var(--navy08);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-size: 1rem;
+    user-select: none;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: rgba(27,42,74,0.25);
+    background: var(--navy08);
+  }
+
+  .option .letter {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--navy08);
+    color: var(--navy);
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+  }
+
+  .option .icon-r {
+    margin-left: auto;
+    font-size: 1.1rem;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .option.correct { background: var(--sage-light); border-color: var(--sage); }
+  .option.correct .letter { background: var(--sage); color: #fff; }
+  .option.correct .icon-r { opacity: 1; }
+
+  .option.wrong { background: var(--coral-light); border-color: var(--coral); opacity: 0.85; }
+  .option.wrong .letter { background: var(--coral); color: #fff; }
+  .option.wrong .icon-r { opacity: 1; }
+
+  .option.disabled { pointer-events: none; }
+
+  .explanation {
+    margin-top: 1.1rem;
+    padding: 1rem 1.2rem;
+    border-radius: 10px;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .explanation.right {
+    background: var(--sage-light);
+    border-left: 4px solid var(--sage);
+  }
+
+  .explanation.not-right {
+    background: var(--coral-light);
+    border-left: 4px solid var(--coral);
+  }
+
+  .explanation .exp-title {
+    font-weight: bold;
+    margin-bottom: 0.3rem;
+  }
+
+  .next-btn {
+    margin-top: 1.3rem;
+    display: none;
+    background: var(--navy);
+    color: var(--gold);
+    border: none;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.7rem 1.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .next-btn:hover { transform: scale(1.04); }
+  .next-btn.visible { display: inline-block; }
+
+  .results-card {
+    background: #fff;
+    border: 1.5px solid rgba(27,42,74,0.1);
+    border-radius: 14px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .results-card .big-score {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 3.5rem;
+    color: var(--sage);
+    margin-bottom: 0.3rem;
+  }
+
+  .results-card .big-score.low { color: var(--coral); }
+  .results-card .big-score.mid { color: var(--gold); }
+
+  .results-card p {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+  }
+
+  .results-card .msg {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .retry-btn {
+    background: var(--navy);
+    color: var(--gold);
+    border: none;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.7rem 2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .retry-btn:hover { transform: scale(1.04); }
+
+  @media (max-width: 500px) {
+    body { padding: 1.2rem 0.7rem 2rem; }
+    .header h1 { font-size: 1.4rem; }
+    .question-card, .results-card { padding: 1.4rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">LABASklabas</div>
+  <div class="icon">🧬</div>
+  <h1>Ką žinote apie DNR?</h1>
+  <p>Pasirinkite atsakymą ir spauskite &bdquo;Toliau&ldquo;</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">1 / 7</div>
+</div>
+
+<div class="card-area" id="cardArea"></div>
+
+<script>
+var QS = [
+  {
+    q: "Kiek chromosom\u0173 turi \u017emogus?",
+    opts: ["23", "46", "64"],
+    correct: 1,
+    explain: "\u017dmogus turi 46 chromosomas \u2014 23 poras. Vien\u0105 pus\u0119 gauname i\u0161 mamos, kit\u0105 \u2014 i\u0161 t\u0117\u010dio. Skai\u010dius 23 \u2014 tai tik pus\u0117 (tiek yra kiekvienoje lytin\u0117je l\u0105stel\u0117je)."
+  },
+  {
+    q: "Kas yra CRISPR?",
+    opts: ["Vaistas", "Gen\u0173 \u017eirkl\u0117s", "Chromosoma"],
+    correct: 1,
+    explain: "CRISPR \u2014 tai technologija, kuri leid\u017eia tiksliai i\u0161kirpti ir pakeisti DNR dalis. Tod\u0117l CRISPR da\u017enai vadinamas gen\u0173 \u017eirkl\u0117mis. Tai ne vaistas ir ne chromosoma \u2014 tai \u012frankis genams redaguoti."
+  },
+  {
+    q: "Dauno sindrom\u0105 sukelia...",
+    opts: ["virusas", "papildoma 21-a chromosoma", "maistas"],
+    correct: 1,
+    explain: "Dauno sindromas atsiranda, kai \u017emogus turi tris 21-osios chromosomos kopijas vietoj dviej\u0173. Tai genetin\u0117 ypatyb\u0117 \u2014 ne virusas ir tikrai ne maistas."
+  },
+  {
+    q: "DNR paveldime i\u0161...",
+    opts: ["tik mamos", "abiej\u0173 t\u0117v\u0173", "seneli\u0173"],
+    correct: 1,
+    explain: "Kiekvienas \u017emogus gauna po 50 % DNR i\u0161 mamos ir i\u0161 t\u0117\u010dio. Seneli\u0173 DNR irgi yra m\u016bs\u0173 genuose, bet ji ateina per t\u0117vus, ne tiesiogiai."
+  },
+  {
+    q: "Vieniau\u0161iai dvyniai turi...",
+    opts: ["skirting\u0105 DNR", "beveik vienod\u0105 DNR", "pus\u0119 bendros DNR"],
+    correct: 1,
+    explain: "Vieniau\u0161iai (identi\u0161ki) dvyniai atsirado i\u0161 vienos apvaisintos l\u0105stel\u0117s, tod\u0117l j\u0173 DNR beveik vienoda. Dviau\u0161iai dvyniai \u2014 kaip paprasti broliai ar seserys: j\u0173 DNR skiriasi labiau."
+  },
+  {
+    q: "Genetin\u0117 mutacija \u2014 tai...",
+    opts: ["liga", "DNR pokytis", "gydymas"],
+    correct: 1,
+    explain: "Mutacija \u2014 tai bet koks pasikeitimas DNR sekoje. Da\u017enai mutacijos visai nepavojingos, kai kurios net naudingos (pavyzd\u017eiui, atsparumas ligoms). Tik nedidel\u0117 dalis mutacij\u0173 sukelia ligas."
+  },
+  {
+    q: "\u017dmogaus ir banano DNR sutampa...",
+    opts: ["10 %", "40 %", "ma\u017edaug 60 %"],
+    correct: 2,
+    explain: "Visos gyvos b\u016btyb\u0117s \u2014 ir \u017emon\u0117s, ir bananai \u2014 naudoja tuos pa\u010dius pagrindinius genus, kad l\u0105stel\u0117s veikt\u0173: dalint\u0173si, gamint\u0173 energij\u0105, augint\u0173 baltymus. \u0160ie procesai atsirado labai seniai, tod\u0117l apie 60 % gen\u0173 i\u0161liko pana\u0161\u016bs. Tai nerei\u0161kia, kad esame pana\u0161\u016bs \u012f banan\u0105 \u2014 tiesiog gyvyb\u0117s pagrindai yra bendri. Palyginimui: su \u0161impanze m\u016bs\u0173 DNR sutampa net 98 %!"
+  }
+];
+
+var LETTERS = ["A", "B", "C"];
+var current = 0;
+var score = 0;
+
+function updateProgress() {
+  var pct = (current / QS.length) * 100;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressLabel").textContent = Math.min(current + 1, QS.length) + " / " + QS.length;
+}
+
+function renderQuestion() {
+  var area = document.getElementById("cardArea");
+  var item = QS[current];
+
+  var card = document.createElement("div");
+  card.className = "question-card";
+
+  var header = document.createElement("div");
+  header.className = "q-number";
+  header.textContent = (current + 1) + " klausimas";
+  card.appendChild(header);
+
+  var qtext = document.createElement("div");
+  qtext.className = "q-text";
+  qtext.textContent = item.q;
+  card.appendChild(qtext);
+
+  var optsWrap = document.createElement("div");
+  optsWrap.className = "options";
+  optsWrap.id = "opts-" + current;
+
+  for (var i = 0; i < item.opts.length; i++) {
+    (function(oi) {
+      var opt = document.createElement("div");
+      opt.className = "option";
+      opt.id = "opt-" + current + "-" + oi;
+
+      var letter = document.createElement("div");
+      letter.className = "letter";
+      letter.textContent = LETTERS[oi];
+
+      var label = document.createElement("span");
+      label.textContent = item.opts[oi];
+
+      var iconR = document.createElement("span");
+      iconR.className = "icon-r";
+
+      opt.appendChild(letter);
+      opt.appendChild(label);
+      opt.appendChild(iconR);
+
+      opt.addEventListener("click", function() {
+        pick(current, oi);
+      });
+
+      optsWrap.appendChild(opt);
+    })(i);
+  }
+
+  card.appendChild(optsWrap);
+
+  var expDiv = document.createElement("div");
+  expDiv.id = "exp-" + current;
+  card.appendChild(expDiv);
+
+  var nextBtn = document.createElement("button");
+  nextBtn.className = "next-btn";
+  nextBtn.id = "nextBtn";
+  nextBtn.textContent = current < QS.length - 1 ? "Toliau \u2192" : "Rezultatai \u2192";
+  nextBtn.addEventListener("click", goNext);
+  card.appendChild(nextBtn);
+
+  area.innerHTML = "";
+  area.appendChild(card);
+
+  updateProgress();
+}
+
+function pick(qi, oi) {
+  var item = QS[qi];
+  var isCorrect = oi === item.correct;
+  var opts = document.querySelectorAll("#opts-" + qi + " .option");
+
+  for (var i = 0; i < opts.length; i++) {
+    opts[i].classList.add("disabled");
+  }
+
+  var correctEl = document.getElementById("opt-" + qi + "-" + item.correct);
+  correctEl.classList.add("correct");
+  correctEl.querySelector(".icon-r").textContent = "\u2713";
+
+  if (!isCorrect) {
+    var wrongEl = document.getElementById("opt-" + qi + "-" + oi);
+    wrongEl.classList.add("wrong");
+    wrongEl.querySelector(".icon-r").textContent = "\u2717";
+  } else {
+    score++;
+  }
+
+  var expDiv = document.getElementById("exp-" + qi);
+  var explanation = document.createElement("div");
+  explanation.className = "explanation " + (isCorrect ? "right" : "not-right");
+
+  var expTitle = document.createElement("div");
+  expTitle.className = "exp-title";
+  expTitle.textContent = isCorrect ? "\u2713 Teisingai!" : "\u2717 Neteisingai";
+
+  var expText = document.createTextNode(item.explain);
+
+  explanation.appendChild(expTitle);
+  explanation.appendChild(expText);
+  expDiv.appendChild(explanation);
+
+  document.getElementById("nextBtn").classList.add("visible");
+}
+
+function goNext() {
+  current++;
+  if (current < QS.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  var pct = Math.round((score / QS.length) * 100);
+  var cls = "low";
+  var msg = "Nieko tokio \u2014 dabar \u017einote daugiau!";
+  if (pct >= 70) {
+    cls = "";
+    msg = "Puiku! J\u016bs tikras genetikos \u017einovas! \uD83C\uDF89";
+  } else if (pct >= 40) {
+    cls = "mid";
+    msg = "Neblogai! Dar truputi ir b\u016bsite ekspertas \uD83D\uDCAA";
+  }
+
+  document.getElementById("progressFill").style.width = "100%";
+  document.getElementById("progressLabel").textContent = "\u2713";
+
+  var area = document.getElementById("cardArea");
+  area.innerHTML = "";
+
+  var card = document.createElement("div");
+  card.className = "results-card";
+
+  var bigScore = document.createElement("div");
+  bigScore.className = "big-score" + (cls ? " " + cls : "");
+  bigScore.textContent = score + " / " + QS.length;
+
+  var pText = document.createElement("p");
+  pText.textContent = "Teising\u0173 atsakym\u0173: " + pct + " %";
+
+  var msgDiv = document.createElement("div");
+  msgDiv.className = "msg";
+  msgDiv.textContent = msg;
+
+  var retryBtn = document.createElement("button");
+  retryBtn.className = "retry-btn";
+  retryBtn.textContent = "Bandyti dar kart\u0105";
+  retryBtn.addEventListener("click", resetQuiz);
+
+  card.appendChild(bigScore);
+  card.appendChild(pText);
+  card.appendChild(msgDiv);
+  card.appendChild(retryBtn);
+  area.appendChild(card);
+}
+
+function resetQuiz() {
+  current = 0;
+  score = 0;
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>
